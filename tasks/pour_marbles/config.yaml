@@ -1,0 +1,123 @@
+episode:
+  # 1.6x the mean scripted demo of the bench7 v2 recording (610 steps over 400 demos).
+  max_episode_steps: 977
+objects:
+  # Source: a straight-walled cup held from the side (6.4 cm across, 8 cm finger opening): the flat pads lie on its
+  # wall, so rolling it about the approach axis to pour cannot pivot it in the grasp.
+  cup:
+    radius: 0.032
+    half_height: 0.045
+    # Thick enough that the squeezing fingers cannot tunnel into the wall (4 mm walls let them pass through).
+    wall_thickness: 0.008
+    bottom_thickness: 0.006
+    wall_segments: 24
+    density: 1200
+    static_friction: 2.0
+    dynamic_friction: 1.8
+    # Torsional-friction radius of the pad contacts (the FR3 pads are about 2 cm): resists the cup turning in the
+    # plane of the pads during the roll.
+    patch_radius: 0.02
+    base_radius: 0.032
+  source_color: [0.80, 0.42, 0.26]
+  target_color: [0.93, 0.92, 0.88]
+  marble_radius: 0.005
+  marble_density: 2500
+  marble_friction: 0.3
+  marble_color:
+  - 0.1
+  - 0.3
+  - 1.0
+  min_marbles: 4
+  max_marbles: 12
+  pad_half_size: 0.06
+  pad_color: red
+  parked_xy:
+  - -2.5
+  - -3.5
+  # Target: a wide, shallow bowl that is never grasped.
+  target_bowl:
+    radius: 0.09
+    half_height: 0.028
+    wall_thickness: 0.005
+    bottom_thickness: 0.006
+    wall_segments: 32
+    density: 1200
+    static_friction: 2.0
+    dynamic_friction: 1.8
+    patch_radius: 0.01
+    base_radius: 0.06
+randomization:
+  min_radius: 0.48
+  max_radius: 0.68
+  x_range:
+  - -0.3
+  - 0.3
+  y_range:
+  - 0.3
+  - 0.72
+  min_cup_distance: 0.25
+  max_cup_distance: 0.36
+success:
+  inside_margin: 0.002
+  upright_degrees: 15.0
+  release_contact_force: 0.5
+  hold_steps: 10
+  fail_tilt_degrees: 60.0
+demo:
+  max_speed: 0.2
+  contact_speed: 0.08
+  max_angular_speed: 0.8
+  max_acceleration_m_s2: 1.0
+  max_jerk_m_s3: 10.0
+  max_angular_acceleration_rad_s2: 3.0
+  max_angular_jerk_rad_s3: 30.0
+  smooth_trajectory: true
+  # Side-grasp height of the TCP above the table (the cup is 9 cm tall).
+  grasp_height: 0.055
+  grasp_pitch_degrees: 25.0
+  approach_distance: 0.06
+  # The target bowl is kept out of this distance from the hand's radial approach path.
+  target_clearance: 0.12
+  release_height: 0.006
+  carry_clearance: 0.03
+  pour_degrees: 150.0
+  # One continuous roll out and back (rad/s, rad/s^2), slow enough for the marbles to run out while turning.
+  pour_speed: 0.5
+  pour_acceleration: 1.0
+  # Lowest point of the cup and hand above the target bowl's rim throughout the pour.
+  bowl_clearance: 0.02
+  lip_offset: 0.006
+render_camera:
+  eye:
+  - 0.0
+  - 0.8
+  - 0.62
+  target:
+  - 0.0
+  - 0.5
+  - 0.05
+  fov_degrees: 50.0
+distractors:
+  cubes:
+    enabled: false
+    count: 0
+    half_size: 0.02
+    colors:
+    - white
+  ood_objects:
+    enabled: false
+    count: 0
+    shapes:
+    - bar
+    colors:
+    - white
+  wrong_zones:
+    enabled: false
+    count: 0
+    half_size: 0.05
+    colors:
+    - white
+prompt:
+  randomize: false
+  templates:
+  - pick up the cup with the marbles, pour them into the bowl and put the cup back on the red square

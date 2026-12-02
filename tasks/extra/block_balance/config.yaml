@@ -1,0 +1,85 @@
+episode:
+  max_episode_steps: 2600
+
+objects:
+  # DuoBench block_balance with one arm: a fulcrum cube, a beam and two equal-looking blocks of different mass.
+  fulcrum_half_size: 0.035
+  fulcrum_mass: 2.0
+  fulcrum_color: red
+  beam_half_size: [0.15, 0.02, 0.01]
+  beam_mass: 0.3
+  beam_color: [0.95, 0.55, 0.75]
+  block_colors: [blue, green]
+  light_mass: [0.04, 0.07]
+  heavy_mass: [0.20, 0.25]
+  friction: 1.0
+  patch_radius: 0.01
+
+randomization:
+  min_radius: 0.36
+  max_radius: 0.66
+  x_range: [-0.32, 0.32]
+  y_range: [0.28, 0.7]
+  fulcrum_x: [-0.08, 0.08]
+  fulcrum_y: [0.44, 0.54]
+  beam_yaw_degrees: 90.0
+  block_yaw_degrees: 30.0
+  # Edge of both blocks (cubes, same size per episode), m; was a 3 x 3 x 4.5 cm block.
+  block_size: [0.03, 0.04]
+  min_beam_distance: 0.21
+  min_block_distance: 0.12
+  # Block center to the spawned beam's center line, and to the line where the beam will lie on the fulcrum, m.
+  min_block_beam_distance: 0.08
+  block_beam_clearance: 0.11
+
+success:
+  # Each block center must be at least this far from the fulcrum center along the beam (block off the cube's top),
+  # on opposite sides.
+  min_lever: 0.05
+  level_degrees: 8.0
+  fail_tilt_degrees: 15.0
+  contact_force: 0.05
+  release_contact_force: 0.5
+  linear_velocity: 0.01
+  angular_velocity: 0.2
+  hold_steps: 10
+
+demo:
+  max_speed: 0.2
+  contact_speed: 0.08
+  max_angular_speed: 1.0
+  max_acceleration_m_s2: 1.0
+  max_jerk_m_s3: 10.0
+  max_angular_acceleration_rad_s2: 3.0
+  max_angular_jerk_rad_s3: 30.0
+  smooth_trajectory: true
+  carry_height: 0.2
+  heft_height: 0.15
+  heft_settle_steps: 10
+  heft_steps: 10
+  beam_grasp_depth: 0.005
+  place_clearance: 0.002
+  beam_clearance: 0.004
+  release_width: 0.025
+  release_steps: 15
+  block_grasp_offset: 0.0
+  # Extra lever beyond min_lever for (light, heavy) blocks; releasing the light one can drag it inward.
+  lever_slack: [0.015, 0.005]
+  # Center-of-mass margin kept inside the fulcrum's top face, and the felt-mass error a * m + b planned for.
+  com_margin: 0.005
+  feel_error: [0.2, 0.03]
+
+render_camera:
+  eye: [0.32, 0.8, 0.42]
+  target: [0.0, 0.47, 0.07]
+  fov_degrees: 50.0
+
+distractors:
+  cubes: {enabled: false, count: 0, half_size: 0.02, colors: [white]}
+  ood_objects: {enabled: false, count: 0, shapes: [bar], colors: [white]}
+  wrong_zones: {enabled: false, count: 0, half_size: 0.05, colors: [white]}
+
+prompt:
+  randomize: false
+  templates:
+    - "place the beam on the red cube, then put one cube on each side of the beam so that it stays balanced"

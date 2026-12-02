@@ -1,0 +1,72 @@
+episode:
+  # The longest of the 400 bench7 v2 scripted demos (1014 steps; 1.6x the 568-step mean would cut the
+  # multi-object ones), rounded up.
+  max_episode_steps: 1020
+
+objects:
+  cube_half_size: 0.02
+  bin_inner_half_size: 0.09
+  bin_wall_thickness: 0.008
+  bin_wall_height: 0.05
+  bin_floor_thickness: 0.006
+  bin_color: [0.80, 0.80, 0.82]
+  # Unused cubes rest on the floor far behind the robot, outside every camera's view.
+  parked_xy: [-2.5, -3.0]
+
+randomization:
+  # Top-down grasps closer than about 0.4 m to the base stall above the cube.
+  min_radius: 0.42
+  max_radius: 0.70
+  x_range: [-0.36, 0.36]
+  y_range: [0.24, 0.74]
+  bin_radius: [0.42, 0.62]
+  min_cube_spacing: 0.09
+  # Cube center to bin outer wall, so the open fingers (4 cm each side) do not come down on the wall.
+  bin_clearance: 0.065
+  yaw_half_range_degrees: 45.0
+
+success:
+  # A cube is in the bin when its center is this far inside the inner walls and below the rim.
+  inside_margin: 0.005
+  linear_velocity: 0.01
+  angular_velocity: 0.5
+  hold_steps: 10
+
+physics:
+  still_speed: 0.005
+  # A drop is a grasp held this many steps, then released this many steps outside the bin.
+  drop_debounce_steps: 3
+
+demo:
+  max_speed: 0.2
+  contact_speed: 0.12
+  max_angular_speed: 1.0
+  max_acceleration_m_s2: 1.0
+  max_jerk_m_s3: 10.0
+  max_angular_acceleration_rad_s2: 3.0
+  max_angular_jerk_rad_s3: 30.0
+  smooth_trajectory: true
+  carry_height: 0.15
+  slot_offset: 0.035
+  # Per-finger opening when releasing in a slot; wider puts the outer finger on the bin wall.
+  release_width: 0.025
+  release_clearance: 0.008
+  # The drop perturbation opens the gripper this far (xy) from the bin center, or at the pick if it is closer.
+  drop_distance: 0.17
+  stall_heights: [0.09, 0.035]
+
+# Higher-resolution exterior view for videos (human render camera).
+render_camera:
+  eye: [0.65, -0.1, 0.8]
+  target: [-0.02, 0.48, 0.05]
+  fov_degrees: 50.0
+
+distractors:
+  cubes: {enabled: false, count: 0, half_size: 0.02, colors: [white]}
+  ood_objects: {enabled: false, count: 0, shapes: [bar], colors: [white]}
+  wrong_zones: {enabled: false, count: 0, half_size: 0.05, colors: [white]}
+
+prompt:
+  randomize: false
+  templates:
+    - "put all the cubes in the bin"

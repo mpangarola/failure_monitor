@@ -1,0 +1,51 @@
+episode:
+  max_episode_steps: 600
+  
+objects:
+  peg_half_length: 0.12
+  peg_half_width: 0.025
+
+randomization:
+  min_radius: 0.3
+  max_radius: 0.7
+  x_range: [-0.45, 0.45]
+  y_range: [0.175, 0.775]
+  yaw_half_range_degrees: 30.0
+
+success:
+  angle_tolerance_degrees: 10.0
+  min_height: 0.05
+  height_tolerance: 0.005
+  linear_velocity: 0.02
+  angular_velocity: 0.5
+  contact_force: 0.5
+  hold_steps: 30
+
+demo:
+  max_speed: 0.15
+  contact_speed: 0.08
+  max_angular_speed: 0.5
+
+distractors:
+  cubes:
+    enabled: false
+    count: 2
+    half_size: 0.02
+    colors: [green, yellow, white, orange]
+  ood_objects:
+    enabled: false
+    count: 2
+    shapes: [bar, l_shape, plate, block]
+    colors: [white, purple, orange]
+  wrong_zones:
+    enabled: false
+    count: 1
+    half_size: 0.05
+    colors: [green, yellow, purple]
+
+prompt:
+  randomize: false
+  templates:
+    - "lift the peg and hold it upright"
+    - "pick up the peg and stand it vertically in the air"
+    - "grasp the lying peg and rotate it upright above the table"

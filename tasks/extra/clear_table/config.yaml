@@ -1,0 +1,102 @@
+episode:
+  max_episode_steps: 3500
+
+objects:
+  bowl:
+    asset_id: 024_bowl
+    scale: 1.0
+    color: null
+    wall_thickness: 0.010
+    bottom_thickness: 0.004
+    wall_segments: 16
+    static_friction: 2.0
+    dynamic_friction: 1.5
+    density: 500
+  fork:
+    asset_id: 030_fork
+    scale: 1.0
+    color: null
+    thickness: 0.006
+    handle_thickness: 0.012
+    handle_width: 0.014
+    tine_width: 0.004
+  tray:
+    half_size_xy: [0.16, 0.13]
+    floor_thickness: 0.006
+    wall_height: 0.016
+    wall_thickness: 0.006
+    position_xy: [0.20, 0.54]
+    color: white
+
+randomization:
+  min_radius: 0.30
+  max_radius: 0.72
+  x_range: [-0.38, 0.38]
+  y_range: [0.20, 0.75]
+  min_object_distance: 0.10
+  min_tray_clearance: 0.04
+  tray:
+    position_center_xy: [0.20, 0.54]
+    position_jitter_xy: [0.06, 0.04]
+  bowl:
+    position_center_xy: [-0.19, 0.53]
+    position_jitter_xy: [0.09, 0.12]
+    rotation_jitter_degrees: 180.0
+  fork:
+    position_center_xy: [-0.02, 0.29]
+    position_jitter_xy: [0.13, 0.07]
+    rotation_jitter_degrees: 180.0
+
+containment:
+  radial_tolerance: 0.070
+  local_z_range: [-0.035, 0.065]
+
+success:
+  bowl_on_tray_position_tolerance: 0.025
+  height_tolerance: 0.010
+  linear_velocity: 0.01
+  angular_velocity: 0.5
+  release_contact_force: 0.5
+  stability_hold_steps: 30
+
+demo:
+  max_speed: 0.13
+  contact_speed: 0.05
+  max_angular_speed: 0.4
+  fork_grasp_local_x: 0.02
+  fork_grasp_tcp_z_offset: 0.010
+  fork_place_local_xy: [0.0, 0.0]
+  fork_place_local_z: 0.036
+  bowl_rim_grasp_radius: 0.076
+  bowl_rim_grasp_height: 0.012
+
+distractors:
+  cubes:
+    enabled: false
+    count: 0
+    half_size: 0.02
+    colors: [red, green, yellow]
+  ood_objects:
+    enabled: false
+    count: 0
+    shapes: [bar, l_shape, block]
+    colors: [purple, orange]
+  ycb:
+    enabled: false
+    count: 2
+    objects:
+      - {asset_id: 003_cracker_box, scale: 0.45}
+      - {asset_id: 005_tomato_soup_can, scale: 0.65}
+      - {asset_id: 006_mustard_bottle, scale: 0.50}
+      - {asset_id: 025_mug, scale: 0.65}
+      - {asset_id: 061_foam_brick, scale: 0.80}
+  wrong_zones:
+    enabled: false
+    count: 0
+    half_size: 0.05
+    colors: [red, yellow]
+
+prompt:
+  randomize: false
+  templates:
+    - "place the fork in the bowl and move the bowl to the tray"

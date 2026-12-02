@@ -1,0 +1,56 @@
+episode:
+  max_episode_steps: 2700
+
+objects:
+  cube_half_size: 0.02
+  cube_a_color: blue
+  cube_b_color: yellow
+  zone_a_color: red
+  zone_b_color: green
+  zone_a_center_xy: [-0.15, 0.5]
+  zone_b_center_xy: [0.15, 0.5]
+  zone_half_size: 0.05
+
+randomization:
+  min_radius: 0.37
+  x_range: [-0.42, 0.42]
+  y_range: [0.145, 0.725]
+  yaw_half_range_degrees: 45.0
+  min_zone_gap: 0.0
+  min_cube_distance: 0.1
+  push_path_clearance: 0.08
+
+success:
+  angle_tolerance_degrees: 20.0
+  height_tolerance: 0.005
+  linear_velocity: 0.01
+  angular_velocity: 0.5
+  contact_force: 0.05
+  hold_steps: 30
+
+demo:
+  max_speed: 0.15
+  contact_speed: 0.08
+  max_angular_speed: 0.5
+
+distractors:
+  cubes:
+    enabled: false
+    count: 2
+    half_size: 0.02
+    colors: [white, orange, purple, cyan]
+  ood_objects:
+    enabled: false
+    count: 2
+    shapes: [bar, l_shape, plate, block]
+    colors: [white, purple, orange]
+  wrong_zones:
+    enabled: false
+    count: 1
+    half_size: 0.05
+    colors: [purple, cyan, orange]
+
+prompt:
+  randomize: false
+  templates:
+    - "drag the {cube_a_color} cube into the {zone_a_color} zone, then drag the {cube_b_color} cube into the {zone_b_color} zone"

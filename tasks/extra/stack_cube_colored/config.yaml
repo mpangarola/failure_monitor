@@ -1,0 +1,52 @@
+episode:
+  max_episode_steps: 1100
+  
+objects:
+  cube_half_size: 0.02
+  cubeA_color: red
+  cubeB_color: green
+
+randomization:
+  min_radius: 0.3
+  max_radius: 0.8
+  x_range: [-0.45, 0.45]
+  y_range: [0.175, 0.775]
+  yaw_half_range_degrees: 180.0
+  min_cube_distance: 0.1
+
+success:
+  position_tolerance: 0.01
+  height_tolerance: 0.005
+  angle_tolerance_degrees: 10.0
+  linear_velocity: 0.01
+  angular_velocity: 0.5
+  contact_force: 0.5
+  hold_steps: 30
+
+demo:
+  # Scripted demo planner limits: TCP speed in free space and while pushing or holding objects (m/s), rotation (rad/s).
+  max_speed: 0.15
+  contact_speed: 0.08
+  max_angular_speed: 0.5
+
+distractors:
+  cubes:
+    enabled: false
+    count: 2
+    half_size: 0.02
+    colors: [blue, yellow, white, orange]
+  ood_objects:
+    enabled: false
+    count: 2
+    shapes: [bar, l_shape, plate, block]
+    colors: [white, purple, orange]
+  wrong_zones:
+    enabled: false
+    count: 1
+    half_size: 0.05
+    colors: [blue, yellow, purple]
+
+prompt:
+  randomize: false
+  templates:
+    - "stack the {cubeA_color} cube on top of the {cubeB_color} cube"

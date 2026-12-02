@@ -1,0 +1,87 @@
+episode:
+  # The longest of the 400 bench7 v2 scripted demos (1186 steps; 1.6x the 703-step mean would cut the
+  # multi-object ones), rounded up.
+  max_episode_steps: 1190
+objects:
+  # Pieces, all the same color, 4 cm tall: a 4 cm cube, a cylinder (4 cm across), a triangular prism (4.6 cm edges)
+  # and a "+" cross (6 cm across, 2 cm arms). radius_bound bounds each one's footprint.
+  piece:
+    half_height: 0.02
+    radius: 0.02
+    prism_side: 0.046
+    cross_half_length: 0.03
+    cross_half_width: 0.01
+    radius_bound: 0.032
+  piece_color: orange
+  # Boxes (6 cm tall, 2 cm walls, the table is their floor) with a 5 cm square hole (the cube fits only within about
+  # 14 degrees of its angle; the cylinder fits too), a round hole for the cylinder (the cube's half diagonal, 2.8 cm,
+  # is too wide) and a triangular hole for the prism (within about 9 degrees; its 1.7 cm inscribed radius is too
+  # small for the cube).
+  hole_half_size: 0.025
+  round_hole_radius: 0.025
+  triangle_hole_side: 0.058
+  # "+" hole for the cross (5 mm clearance: it fits within about 10 degrees); the other pieces are wider than its 3 cm
+  # centre, and the cross is too long for the other holes.
+  plus_hole_half_length: 0.035
+  plus_hole_half_width: 0.015
+  wall_thickness: 0.02
+  box_height: 0.06
+  # Light boxes: against the black table the boxes and their dark holes stand out in every camera (the brown ones
+  # were hard to tell apart at 224 x 224).
+  box_color: [0.86, 0.83, 0.74]
+  # Largest box footprint radius (the "+" box, 7.8 cm).
+  slot_radius_bound: 0.08
+randomization:
+  # 1-3 of the 4 pieces; their holes plus, up to max_boxes boxes, randomly some empty ones. One box stands anywhere in box_x /
+  # box_y, two or three stand in a row slot_spacing apart (centre in row_x / row_y) in random order; all turned by up to
+  # box_yaw_degrees. Pieces are turned at random.
+  piece_count: [1, 2, 3]
+  max_boxes: 3
+  box_x: [-0.15, 0.15]
+  box_y: [0.48, 0.62]
+  row_x: [-0.08, 0.08]
+  row_y: [0.55, 0.6]
+  slot_spacing: 0.15
+  box_yaw_degrees: 45.0
+  piece_x: [-0.28, 0.28]
+  piece_y: [0.33, 0.47]
+  # Free table between a piece and any box (m), and piece centre to piece centre (the open fingers stay clear).
+  min_distance: 0.04
+  piece_gap: 0.1
+contact:
+  force_threshold: 0.0001
+  lost_debounce_steps: 5
+success:
+  hold_steps: 15
+demo:
+  max_speed: 0.18
+  contact_speed: 0.05
+  max_angular_speed: 1.0
+  max_acceleration_m_s2: 1.0
+  max_jerk_m_s3: 10.0
+  max_angular_acceleration_rad_s2: 3.0
+  max_angular_jerk_rad_s3: 30.0
+  smooth_trajectory: true
+  # TCP below a piece's top face: the pads hold its upper part, so they stay above the walls at the release.
+  grasp_depth: 0.012
+  # Piece bottom above the boxes while carried (m), and how deep it is lowered into its hole before release.
+  carry_clearance: 0.03
+  insert_depth: 0.012
+  # Pause above the hole (control steps) with the wrist camera looking into it, then re-aim from the piece's measured
+  # pose before lowering it.
+  look_steps: 10
+  # generate_demos --perturb: scale of the command offset during the slow contact moves (the 5 mm clearance of the
+  # holes), relative to the transport moves.
+  contact_perturbation_scale: 0.2
+render_camera:
+  eye: [0.65, -0.1, 0.8]
+  target: [0.0, 0.5, 0.05]
+  fov_degrees: 50.0
+distractors:
+  cubes: {enabled: false, count: 0, half_size: 0.02, colors: [white]}
+  ood_objects: {enabled: false, count: 0, shapes: [bar], colors: [white]}
+  wrong_zones: {enabled: false, count: 0, half_size: 0.05, colors: [white]}
+prompt:
+  randomize: false
+  templates:
+    - "put each piece into the hole of the same shape"

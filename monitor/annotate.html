@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollout Annotator</title>
+<style>
+:root {
+  --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a; --text: #e7e9ee; --muted: #8b93a5;
+  --accent: #6aa8ff; --fail: #ff6b6b; --ok: #4fd18b; --sub: #f5b84b; --excl: #8b93a5; --inj: #b98cff; --sim: #ffa94d;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f4f5f8; --panel: #ffffff; --panel2: #eef0f4; --line: #dde1e8; --text: #1b1f27; --muted: #667085;
+  }
+}
+:root[data-theme="light"] { --bg: #f4f5f8; --panel: #ffffff; --panel2: #eef0f4; --line: #dde1e8; --text: #1b1f27; --muted: #667085; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 14px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.app { display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.brand { padding: 14px 16px 10px; display: flex; align-items: center; gap: 10px; }
+.brand b { font-size: 15px; letter-spacing: .2px; }
+.brand .spacer { flex: 1; }
+.progress { margin: 0 16px 10px; }
+.bar { height: 6px; background: var(--panel2); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width .3s; }
+.progress small { color: var(--muted); display: flex; justify-content: space-between; margin-top: 4px; }
+.filters { padding: 0 12px 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+select, input[type=search], input[type=text] { background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 8px; font: inherit; outline: none; }
+select:focus, input:focus { border-color: var(--accent); }
+.filters select { flex: 1 1 45%; min-width: 0; }
+.filters input { flex: 1 1 100%; }
+.list { overflow-y: auto; flex: 1; padding: 4px 8px 12px; }
+.item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.item:hover { background: var(--panel2); }
+.item.active { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--line); }
+.dot.failure { background: var(--fail); } .dot.success { background: var(--ok); } .dot.suboptimal { background: var(--sub); }
+.item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.item .meta { color: var(--muted); font-size: 11px; }
+.check { width: 16px; text-align: center; color: var(--ok); font-weight: 700; }
+.check.excl { color: var(--excl); }
+main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px 18px; gap: 12px; }
+.head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.head h1 { font-size: 16px; margin: 0; font-weight: 600; }
+.pill { padding: 2px 9px; border-radius: 99px; font-size: 12px; background: var(--panel2); color: var(--muted); border: 1px solid var(--line); }
+.pill.failure { color: var(--fail); border-color: color-mix(in srgb, var(--fail) 45%, transparent); }
+.pill.success { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.pill.suboptimal { color: var(--sub); border-color: color-mix(in srgb, var(--sub) 45%, transparent); }
+.stage { position: relative; background: #000; border-radius: var(--radius); overflow: hidden; flex: 1; min-height: 200px;
+  display: flex; align-items: center; justify-content: center; }
+video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.hud { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
+.hud span { background: rgba(0,0,0,.6); color: #fff; padding: 3px 8px; border-radius: 6px; font: 12px ui-monospace, Menlo, monospace; }
+.flash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  font-size: 46px; font-weight: 700; color: #fff; opacity: 0; transition: opacity .25s; text-shadow: 0 2px 16px rgba(0,0,0,.6); }
+.flash.on { opacity: 1; transition: none; }
+.timeline { position: relative; height: 54px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; user-select: none; }
+canvas { width: 100%; height: 100%; display: block; }
+.controls { display: grid; grid-template-columns: minmax(250px, 300px) 1fr 1fr; gap: 12px; align-items: start; }
+.group { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.group .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; width: 100%; }
+button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
+  font: inherit; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+button:hover { border-color: var(--accent); }
+button.on { background: color-mix(in srgb, var(--accent) 22%, var(--panel2)); border-color: var(--accent); }
+button.v-failure.on { background: color-mix(in srgb, var(--fail) 25%, var(--panel2)); border-color: var(--fail); }
+button.v-success.on { background: color-mix(in srgb, var(--ok) 25%, var(--panel2)); border-color: var(--ok); }
+button.v-suboptimal.on { background: color-mix(in srgb, var(--sub) 25%, var(--panel2)); border-color: var(--sub); }
+button.primary { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: .35; cursor: default; }
+kbd { font: 11px ui-monospace, Menlo, monospace; padding: 0 5px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); background: var(--bg); }
+.notes { flex: 1; min-width: 160px; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--panel2);
+  border: 1px solid var(--line); padding: 8px 14px; border-radius: 99px; opacity: 0; transition: all .2s; pointer-events: none; }
+.toast.on { opacity: 1; transform: translateX(-50%); }
+.help { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; }
+.help.on { display: flex; }
+.help .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; max-width: 640px; width: calc(100% - 32px); }
+.help table { width: 100%; border-collapse: collapse; }
+.help td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.help td:first-child { white-space: nowrap; width: 1%; }
+.empty { color: var(--muted); padding: 30px; text-align: center; }
+@media (max-width: 900px) { .app { grid-template-columns: 1fr; grid-template-rows: 40vh 1fr; } .controls { grid-template-columns: 1fr; } }
+.taskpanel { padding: 4px 12px 8px; font-size: 12px; }
+.taskpanel .row { display: grid; grid-template-columns: 7.5em 1fr 4.2em; gap: 6px; align-items: center; margin: 3px 0; }
+.taskpanel .tb { height: 8px; background: rgba(128,128,128,.22); border-radius: 4px; overflow: hidden; }
+.taskpanel .tb i { display: block; height: 100%; background: #4a9f6e; border-radius: 4px; }
+.taskpanel .tb i.short { background: #d39a3a; }
+.taskpanel .n { text-align: right; font-variant-numeric: tabular-nums; }
+.taskpanel .sub { opacity: .65; font-size: 11px; margin: -1px 0 4px 7.9em; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><b>Rollout Annotator</b><span class="spacer"></span>
+      <button id="theme" title="Theme">◐</button><button id="helpBtn" title="Shortcuts (?)">?</button></div>
+    <div class="progress"><div class="bar"><i id="barFill"></i></div><small><span id="progText">–</span><span id="rate"></span></small></div>
+    <div id="taskPanel" class="taskpanel"></div>
+    <div class="filters">
+      <select id="fTask"></select>
+      <select id="fKind"></select>
+      <select id="fLabel"><option value="">all labels</option><option value="failure">failures</option><option value="success">successes</option><option value="suboptimal">suboptimal</option></select>
+      <select id="fStatus"><option value="todo">to review</option><option value="">all</option><option value="done">reviewed</option><option value="excluded">excluded</option><option value="changed">changed label</option></select>
+      <input id="fSearch" type="search" placeholder="search id or seed">
+    </div>
+    <div class="list" id="list"></div>
+  </aside>
+  <main>
+    <div class="head">
+      <h1 id="title">–</h1>
+      <span class="pill" id="pTask"></span><span class="pill" id="pLabel"></span><span class="pill" id="pType"></span><span class="pill" id="pSplit"></span>
+    </div>
+    <div class="stage">
+      <video id="video" preload="auto" muted playsinline></video>
+      <div class="hud"><span id="hFrame">frame –</span><span id="hTime">0.00 s</span><span id="hRate">2×</span></div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <div class="timeline" id="timeline"><canvas id="canvas"></canvas></div>
+    <div class="controls">
+      <div class="group">
+        <span class="label">Verdict</span>
+        <button class="v-failure" data-v="failure"><kbd>Q</kbd>Failure</button>
+        <button class="v-suboptimal" data-v="suboptimal"><kbd>W</kbd>Not a failure</button>
+        <button class="v-success" data-v="success" id="vSuccess"><kbd>S</kbd>Success</button>
+        <button id="bExclude"><kbd>X</kbd>Exclude</button>
+      </div>
+      <div class="group">
+        <span class="label">Failure type <span id="suggest" style="text-transform:none;letter-spacing:0"></span></span>
+        <div id="types" style="display:contents"></div>
+      </div>
+      <div class="group" style="flex-direction:column;align-items:stretch;min-width:240px">
+        <span class="label">Onset &amp; cut <span id="cutInfo" style="text-transform:none;letter-spacing:0"></span></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button id="bOnset"><kbd>F</kbd>Onset here</button><button id="bSim"><kbd>G</kbd>Go to suggestion</button><button id="bClear"><kbd>C</kbd>Clear onset</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button id="bStart"><kbd>B</kbd>Start here</button><button id="bEnd"><kbd>E</kbd>End here</button><button id="bTrim"><kbd>T</kbd>End 2 s after onset</button><button id="bReset"><kbd>R</kbd>Uncut</button>
+        </div>
+        <input class="notes" id="notes" type="text" placeholder="notes (N to focus)">
+        <div style="display:flex;gap:6px">
+          <button id="bPrev"><kbd>⌫</kbd>Back</button>
+          <button class="primary" id="bSave" style="flex:1"><kbd style="color:#0b1220;border-color:#0b1220">↵</kbd>Save &amp; next</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="help" id="help"><div class="card">
+  <h3 style="margin-top:0">Shortcuts</h3>
+  <table>
+    <tr><td><kbd>Space</kbd></td><td>play / pause (failures start 3 s before the suggested onset)</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>one frame (<kbd>Shift</kbd>: 10 frames, <kbd>Alt</kbd>: 1 s)</td></tr>
+    <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>slower / faster (0.5× – 8×)</td></tr>
+    <tr><td><kbd>F</kbd> / <kbd>G</kbd> / <kbd>C</kbd></td><td>set onset at this frame / jump to the suggested onset / clear the onset</td></tr>
+    <tr><td><kbd>B</kbd> / <kbd>E</kbd> / <kbd>T</kbd> / <kbd>R</kbd></td><td>cut: keep from this frame / up to this frame / up to 2 s after the onset / keep everything (cut parts are greyed and never used for training or evaluation)</td></tr>
+    <tr><td><kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>X</kbd></td><td>failure / not a failure (suboptimal) / success / exclude</td></tr>
+    <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>failure type</td></tr>
+    <tr><td><kbd>A</kbd></td><td>accept the suggestion (label, type, onset) and go to the next episode</td></tr>
+    <tr><td><kbd>Enter</kbd> / <kbd>Backspace</kbd></td><td>save and next / previous episode</td></tr>
+    <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>start / end of the video</td></tr>
+    <tr><td><kbd>N</kbd>, <kbd>Esc</kbd></td><td>type a note, leave the note field</td></tr>
+  </table>
+  <p style="color:var(--muted)">Onset = first frame where the failure is visible (not the timeout). Timeline: orange = suggested onset, red = your onset, purple = injected release, red shade = after onset, grey = cut away.</p>
+</div></div>
+<script>
+const TYPES = ["dropped", "tipped", "spilled", "stuck", "wrong placement", "never grasped", "never touched", "slow", "other"];
+const RATES = [0.5, 1, 2, 4, 8];
+const $ = id => document.getElementById(id);
+const v = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+let rows = [], view = [], notes = {}, cur = null, draft = null, rateIndex = 2, started = Date.now(), doneAtStart = 0;
+const preload = document.createElement("video"); preload.preload = "auto"; preload.muted = true;
+
+const fmtType = t => (t || "").replaceAll("_", " ").replaceAll("-", " + ");
+const status = r => { const a = notes[r.id]; return a?.exclude ? "excluded" : a?.reviewed ? "done" : "todo"; };
+const verdictOf = r => notes[r.id]?.verdict || r.label;
+
+async function init() {
+  [rows, notes] = await Promise.all([fetch("/episodes").then(r => r.json()), fetch("/annotations").then(r => r.json())]);
+  rows.sort((a, b) => (a.task + a.id).localeCompare(b.task + b.id, undefined, {numeric: true}));
+  fill($("fTask"), "all tasks", [...new Set(rows.map(r => r.task))]);
+  fill($("fKind"), "all sets", [...new Set(rows.map(r => r.kind))]);
+  try { const f = JSON.parse(localStorage.getItem("annot.filters") || "{}"); for (const k in f) if ($(k)) $(k).value = f[k]; } catch (e) {}
+  doneAtStart = rows.filter(r => status(r) !== "todo").length;
+  for (const id of ["fTask", "fKind", "fLabel", "fStatus", "fSearch"]) $(id).oninput = () => { saveFilters(); applyFilters(true); };
+  applyFilters(true);
+}
+function fill(sel, all, values) { sel.innerHTML = `<option value="">${all}</option>` + values.sort().map(x => `<option>${x}</option>`).join(""); }
+function saveFilters() { try { localStorage.setItem("annot.filters", JSON.stringify(Object.fromEntries(["fTask", "fKind", "fLabel", "fStatus"].map(k => [k, $(k).value])))); } catch (e) {} }
+
+function applyFilters(pickFirst) {
+  const t = $("fTask").value, k = $("fKind").value, l = $("fLabel").value, s = $("fStatus").value, q = $("fSearch").value.trim().toLowerCase();
+  view = rows.filter(r => (!t || r.task === t) && (!k || r.kind === k) && (!l || verdictOf(r) === l)
+    && (!s || (s === "changed" ? notes[r.id]?.verdict && notes[r.id].verdict !== r.label : status(r) === s))
+    && (!q || r.id.toLowerCase().includes(q) || String(r.seed).includes(q)));
+  renderList();
+  if (pickFirst) view.length ? open(view[0]) : showEmpty();
+  progress();
+}
+function renderList() {
+  $("list").innerHTML = view.length ? view.map((r, i) => {
+    const st = status(r);
+    return `<div class="item${r === cur ? " active" : ""}" data-i="${i}"><span class="dot ${verdictOf(r)}"></span>
+      <span class="name" title="${r.id}">${r.kind} · ${r.seed ?? r.episode_id}</span>
+      <span class="meta">${r.task.replace(/_.*/, "")}</span><span class="check ${st === "excluded" ? "excl" : ""}">${st === "done" ? "✓" : st === "excluded" ? "–" : ""}</span></div>`;
+  }).join("") : `<div class="empty">Nothing left here 🎉</div>`;
+}
+$("list").onclick = e => { const it = e.target.closest(".item"); if (it) open(view[+it.dataset.i]); };
+const TARGET = 100;  // confirmed visible failures the benchmark needs per task
+function taskPanel() {
+  const by = {};
+  for (const r of rows) {
+    const t = r.id.split("/")[0]; const a = notes[r.id];
+    const e = by[t] ??= {conf: 0, reviewed: 0, total: 0, cand: 0};
+    e.total++; if (r.label === "failure") e.cand++;
+    if (a?.reviewed) e.reviewed++;
+    if (a?.reviewed && !a.exclude && a.verdict === "failure") e.conf++;
+  }
+  const short = t => t.replace("_then_stack", "").replace("_blocks_in_bin", "").replace("_stack_to_shelf", "").replace("_cups", "").replace("_marbles", "");
+  $("taskPanel").innerHTML = Object.keys(by).sort().map(t => { const e = by[t], f = Math.min(1, e.conf / TARGET);
+    return `<div class="row" title="${t}"><span>${short(t)}</span><div class="tb"><i class="${e.conf < TARGET ? "short" : ""}" style="width:${100 * f}%"></i></div><span class="n">${e.conf}/${TARGET}</span></div>` +
+           `<div class="sub">${e.reviewed}/${e.total} reviewed · ${e.cand} candidate failures</div>`; }).join("");
+}
+function progress() {
+  taskPanel();
+  const scope = rows.filter(r => (!$("fTask").value || r.task === $("fTask").value));
+  const done = scope.filter(r => status(r) !== "todo").length;
+  $("barFill").style.width = (scope.length ? 100 * done / scope.length : 0) + "%";
+  $("progText").textContent = `${done} / ${scope.length} reviewed`;
+  const total = rows.filter(r => status(r) !== "todo").length - doneAtStart, minutes = (Date.now() - started) / 60000;
+  $("rate").textContent = total > 2 ? `${(total / minutes).toFixed(1)}/min · ~${Math.round((scope.length - done) / (total / minutes))} min left` : "";
+}
+function showEmpty() { cur = null; v.removeAttribute("src"); $("title").textContent = "All done in this view"; draw(); }
+
+function open(r) {
+  cur = r;
+  const a = notes[r.id];
+  draft = a ? {...a} : {verdict: r.label, failure_type: r.failure_type, onset_step: r.label === "failure" ? r.failure_step : null, notes: "", exclude: false, start_step: 0, end_step: r.steps};
+  draft.start_step ??= 0; draft.end_step ??= r.steps;
+  v.src = "/video/" + encodeURIComponent(r.id);
+  v.playbackRate = RATES[rateIndex];
+  v.onloadedmetadata = () => {
+    const start = r.label === "success" ? 0 : Math.max(0, ((draft.onset_step ?? r.failure_step ?? r.steps) - 3 * r.fps) / r.fps);
+    v.currentTime = start; v.playbackRate = RATES[rateIndex]; v.play().catch(() => {});
+  };
+  $("title").textContent = r.id;
+  $("pTask").textContent = r.task;
+  $("pLabel").textContent = "suggested: " + r.label; $("pLabel").className = "pill " + r.label;
+  $("pType").textContent = r.failure_type ? fmtType(r.failure_type) : "no type"; $("pType").style.display = r.failure_type ? "" : "none";
+  $("pSplit").textContent = [r.split_name, r.injection_step != null ? `injected @ ${r.injection_step}` : ""].filter(Boolean).join(" · ");
+  $("pSplit").style.display = $("pSplit").textContent ? "" : "none";
+  $("suggest").textContent = r.failure_type ? `· suggested ${fmtType(r.failure_type)}` : "";
+  $("notes").value = draft.notes || "";
+  const next = view[view.indexOf(r) + 1]; if (next) preload.src = "/video/" + encodeURIComponent(next.id);
+  renderList(); refreshControls();
+  document.querySelector(".item.active")?.scrollIntoView({block: "nearest"});
+}
+function refreshControls() {
+  if (!cur) return;
+  document.querySelectorAll("[data-v]").forEach(b => b.classList.toggle("on", draft.verdict === b.dataset.v));
+  $("vSuccess").disabled = !cur.success;
+  document.querySelector(".v-failure").disabled = cur.success;
+  $("bExclude").classList.toggle("on", !!draft.exclude);
+  const cut = draft.start_step > 0 || draft.end_step < cur.steps;
+  $("cutInfo").textContent = cut ? `· keeping ${draft.start_step}–${draft.end_step} of ${cur.steps}` : "";
+  $("bEnd").disabled = $("bTrim").disabled = cur.success; $("bReset").classList.toggle("on", false);
+  const types = [...TYPES];
+  const suggested = fmtType(cur.failure_type);
+  if (cur.failure_type && !types.includes(suggested)) types.unshift(suggested);
+  $("types").innerHTML = types.map((t, i) => `<button data-t="${t}" class="${fmtType(draft.failure_type) === t ? "on" : ""}" ${draft.verdict !== "failure" ? "disabled" : ""}>${i < 9 ? `<kbd>${i + 1}</kbd>` : ""}${t}</button>`).join("");
+  $("types").querySelectorAll("button").forEach(b => b.onclick = () => setType(b.dataset.t));
+  draw();
+}
+function setVerdict(x) {
+  if (!cur || (x === "success" && !cur.success) || (x === "failure" && cur.success)) return;
+  draft.verdict = x;
+  if (x !== "failure") draft.onset_step = null;
+  else if (draft.onset_step == null) draft.onset_step = cur.failure_step ?? frame();
+  refreshControls(); flash(x === "failure" ? "Failure" : x === "success" ? "Success" : "Not a failure");
+}
+function setType(t) { if (draft.verdict !== "failure") return; draft.failure_type = t; refreshControls(); }
+function frame() { return cur ? Math.min(cur.steps - 1, Math.floor(v.currentTime * cur.fps + 1e-4)) : 0; }
+function seekFrame(f) { if (!cur) return; v.currentTime = (Math.max(0, Math.min(cur.steps - 1, f)) + 0.5) / cur.fps; }
+
+async function save(advance = true) {
+  if (!cur) return;
+  draft.notes = $("notes").value; draft.reviewed = true;
+  const body = {...draft, start_step: draft.start_step || 0, end_step: draft.end_step ?? cur.steps};
+  if (body.verdict !== "failure") { body.onset_step = null; body.failure_type = null; }
+  const res = await fetch("/annotations/" + encodeURIComponent(cur.id), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!res.ok) { toast("⚠ " + await res.text()); return; }
+  notes[cur.id] = await res.json();
+  toast("Saved " + (cur.seed ?? cur.episode_id));
+  if (advance) { const i = view.indexOf(cur); applyFilters(false); const n = view[Math.min(i, view.length - 1)];
+    if (n && n !== cur) open(n); else if (view.indexOf(cur) >= 0 && view[i + 1]) open(view[i + 1]); else if (!view.length) showEmpty(); else progress(); }
+  else { renderList(); progress(); }
+}
+function accept() {
+  if (!cur) return;
+  draft = {verdict: cur.label, failure_type: cur.label === "failure" ? cur.failure_type : null,
+           onset_step: cur.label === "failure" ? cur.failure_step : null, notes: $("notes").value, exclude: false,
+           start_step: draft.start_step, end_step: draft.end_step};
+  save();
+}
+function previous() { const i = view.indexOf(cur); if (i > 0) open(view[i - 1]); else {
+  const j = rows.indexOf(cur); if (j > 0) { $("fStatus").value = ""; applyFilters(false); open(rows[j - 1]); } } }
+
+function draw() {
+  const dpr = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  if (!cur) return;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const pad = 10, x = f => pad + (w - 2 * pad) * f / Math.max(1, cur.steps), y0 = 14, y1 = h - 14;
+  ctx.fillStyle = css("--panel2"); ctx.beginPath(); ctx.roundRect(pad, y0, w - 2 * pad, y1 - y0, 6); ctx.fill();
+  if (draft.onset_step != null) { ctx.fillStyle = css("--fail") + "33"; ctx.fillRect(x(draft.onset_step), y0, x(cur.steps) - x(draft.onset_step), y1 - y0); }
+  ctx.fillStyle = css("--muted") + "66";
+  if (draft.start_step > 0) ctx.fillRect(x(0), y0, x(draft.start_step) - x(0), y1 - y0);
+  if (draft.end_step < cur.steps) ctx.fillRect(x(draft.end_step), y0, x(cur.steps) - x(draft.end_step), y1 - y0);
+  for (let s = 0; s <= cur.steps; s += cur.fps * 5) { ctx.fillStyle = css("--line"); ctx.fillRect(x(s), y1 - 5, 1, 5); }
+  const mark = (f, color, label, dash, below) => { if (f == null) return; ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash ? [4, 3] : []);
+    ctx.beginPath(); ctx.moveTo(x(f), y0 - 2); ctx.lineTo(x(f), y1 + 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = color; ctx.font = "11px ui-sans-serif, system-ui"; ctx.fillText(label, Math.min(x(f) + 3, w - 60), below ? h - 1 : 11); };
+  if (cur.label === "failure") mark(cur.failure_step, css("--sim"), "suggested", true, true);
+  mark(cur.injection_step, css("--inj"), "injected", true, true);
+  mark(draft.onset_step, css("--fail"), "onset", false);
+  mark(draft.start_step > 0 ? draft.start_step : null, css("--muted"), "start", false);
+  mark(draft.end_step < cur.steps ? draft.end_step : null, css("--muted"), "end", false);
+  const p = x(v.currentTime * cur.fps); ctx.fillStyle = css("--text"); ctx.fillRect(p - 1, y0 - 4, 2, y1 - y0 + 8);
+  ctx.beginPath(); ctx.arc(p, y0 - 4, 4, 0, 7); ctx.fill();
+}
+function tick() {
+  if (cur) { $("hFrame").textContent = `frame ${frame()} / ${cur.steps}`; $("hTime").textContent = (v.currentTime || 0).toFixed(2) + " s"; draw(); }
+  requestAnimationFrame(tick);
+}
+let scrubbing = false;
+const scrub = e => { if (!cur) return; const r = canvas.getBoundingClientRect(); seekFrame(Math.round(cur.steps * (e.clientX - r.left - 10) / (r.width - 20))); };
+$("timeline").onpointerdown = e => { scrubbing = true; v.pause(); scrub(e); $("timeline").setPointerCapture(e.pointerId); };
+$("timeline").onpointermove = e => scrubbing && scrub(e);
+$("timeline").onpointerup = () => scrubbing = false;
+v.onclick = () => v.paused ? v.play() : v.pause();
+function setRate(d) { rateIndex = Math.max(0, Math.min(RATES.length - 1, rateIndex + d)); v.playbackRate = RATES[rateIndex]; $("hRate").textContent = RATES[rateIndex] + "×"; }
+function flash(t) { const f = $("flash"); f.textContent = t; f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 250); }
+let toastTimer; function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.remove("on"), 1400); }
+
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => setVerdict(b.dataset.v));
+$("bExclude").onclick = () => { draft.exclude = !draft.exclude; refreshControls(); flash(draft.exclude ? "Excluded" : "Included"); };
+$("bOnset").onclick = () => { if (draft.verdict === "failure") { draft.onset_step = frame(); refreshControls(); flash("Onset " + draft.onset_step); } };
+$("bSim").onclick = () => { if (cur?.failure_step != null) { v.pause(); seekFrame(cur.failure_step); } };
+$("bClear").onclick = () => { draft.onset_step = null; refreshControls(); };
+const setCut = (start, end) => { if (!cur) return;
+  if (start >= end || (draft.onset_step != null && (start > draft.onset_step || end <= draft.onset_step))) { toast("⚠ the cut must keep the onset"); return; }
+  draft.start_step = start; draft.end_step = end; refreshControls(); flash(`keep ${start}–${end}`); };
+$("bStart").onclick = () => setCut(frame(), draft.end_step);
+$("bEnd").onclick = () => !cur.success && setCut(draft.start_step, frame() + 1);
+$("bTrim").onclick = () => !cur.success && draft.onset_step != null && setCut(draft.start_step, Math.min(cur.steps, draft.onset_step + 2 * cur.fps));
+$("bReset").onclick = () => { draft.start_step = 0; draft.end_step = cur.steps; refreshControls(); flash("uncut"); };
+$("bSave").onclick = () => save(); $("bPrev").onclick = previous;
+$("helpBtn").onclick = () => $("help").classList.toggle("on"); $("help").onclick = () => $("help").classList.remove("on");
+$("theme").onclick = () => { const r = document.documentElement, dark = getComputedStyle(r).getPropertyValue("--bg").trim() === "#0f1115";
+  r.dataset.theme = dark ? "light" : "dark"; try { localStorage.setItem("annot.theme", r.dataset.theme); } catch (e) {} draw(); };
+try { const t = localStorage.getItem("annot.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+
+document.addEventListener("keydown", e => {
+  if (e.target === $("notes") || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") {
+    if (e.key === "Escape" || (e.key === "Enter" && e.target === $("notes"))) { e.target.blur(); if (e.key === "Enter") save(); e.preventDefault(); }
+    return;
+  }
+  if (!cur && e.key !== "?") return;
+  const step = e.altKey ? cur.fps : e.shiftKey ? 10 : 1, k = e.key.toLowerCase();
+  const actions = {
+    " ": () => v.paused ? v.play() : v.pause(),
+    arrowleft: () => { v.pause(); seekFrame(frame() - step); }, arrowright: () => { v.pause(); seekFrame(frame() + step); },
+    "[": () => setRate(-1), "]": () => setRate(1), home: () => seekFrame(0), end: () => seekFrame(cur.steps - 1),
+    f: () => $("bOnset").click(), g: () => $("bSim").click(), c: () => $("bClear").click(),
+    b: () => $("bStart").click(), e: () => $("bEnd").click(), t: () => $("bTrim").click(), r: () => $("bReset").click(),
+    q: () => setVerdict("failure"), w: () => setVerdict("suboptimal"), s: () => setVerdict("success"), x: () => $("bExclude").click(),
+    a: accept, enter: () => save(), backspace: previous, n: () => $("notes").focus(), "?": () => $("help").classList.toggle("on"),
+    escape: () => $("help").classList.remove("on"),
+  };
+  if (/^[1-9]$/.test(e.key)) { const b = $("types").querySelectorAll("button")[+e.key - 1]; if (b) setType(b.dataset.t); e.preventDefault(); return; }
+  if (actions[k]) { actions[k](); e.preventDefault(); }
+});
+addEventListener("resize", draw);
+init(); tick();
+</script>
+</body>
+</html>

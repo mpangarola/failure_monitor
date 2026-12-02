@@ -1,0 +1,64 @@
+episode:
+  max_episode_steps: 300
+
+objects:
+  puck_radius: 0.03
+  puck_half_height: 0.0075
+  puck_color: red
+  target_radius: 0.05
+  target_color: green
+  # Friction combines as the average of the two materials: the puck slides on the front table at
+  # (puck_friction + table_friction) / 2 = 0.05, a deceleration of 0.49 m/s^2.
+  puck_friction: 0.0
+  table_friction: 0.1
+  puck_angular_damping: 0.5
+
+randomization:
+  min_radius: 0.32
+  max_radius: 0.74
+  x_range: [-0.40, 0.40]
+  y_range: [0.20, 0.76]
+  table_margin: 0.06
+  push_clearance: 0.06
+
+physics:
+  rest_speed: 0.005
+  contact_force: 1.0e-3
+  off_table_drop: 0.01
+
+success:
+  hold_steps: 10
+
+demo:
+  max_speed: 0.2
+  contact_speed: 0.06
+  max_angular_speed: 1.0
+  push_height: 0.012
+  # The puck is carried for (1 - slide_fraction) of the distance and slides the rest after release.
+  slide_fraction: 0.5
+  # Calibrated in sim: slide distance per squared release speed (s^2/m, 1 / (2 * 0.49) ideally), the release speed
+  # as release_speed_ratio[0] + release_speed_ratio[1] * v times the commanded speed v, and the carry falls short
+  # by carry_lag_seconds * v because the arm lags its target.
+  slide_gain: 1.0
+  release_speed_ratio: [0.723, 0.434]
+  carry_lag_seconds: 0.029
+  # TCP to finger face along the push, and the run-up before the fingers meet the puck.
+  finger_offset: 0.012
+  run_up: 0.003
+  retract_height: 0.1
+
+# Higher-resolution exterior view for videos (human render camera).
+render_camera:
+  eye: [0.65, -0.1, 0.8]
+  target: [-0.02, 0.48, 0.05]
+  fov_degrees: 50.0
+
+distractors:
+  cubes: {enabled: false, count: 0, half_size: 0.02, colors: [white]}
+  ood_objects: {enabled: false, count: 0, shapes: [bar], colors: [white]}
+  wrong_zones: {enabled: false, count: 0, half_size: 0.05, colors: [white]}
+
+prompt:
+  randomize: false
+  templates:
+    - "slide the red puck so it stops on the green target"

@@ -1,0 +1,78 @@
+episode:
+  max_episode_steps: 1000
+
+objects:
+  block_half_size: 0.02
+  block_color: blue
+  plate:
+    radius: 0.095
+    wall_thickness: 0.014
+    half_height: 0.014
+    bottom_thickness: 0.006
+    wall_segments: 24
+    density: 1200
+    color: [0.85, 0.85, 0.78]
+  zone_radius: 0.115
+  zone_color: red
+
+# Per episode: plate, zone and cube positions (every footprint table_edge_margin inside the table), cube yaw.
+randomization:
+  min_radius: 0.36
+  max_radius: 0.70
+  x_range: [-0.35, 0.35]
+  y_range: [0.275, 0.675]
+  min_plate_zone_distance: 0.22
+  # Cube center to the plate and zone centers.
+  min_cube_plate_distance: 0.17
+  min_cube_zone_distance: 0.17
+  cube_yaw_half_range_degrees: 45.0
+
+contact:
+  force_threshold: 1.0e-4
+  lost_debounce_steps: 5
+
+success:
+  block_inside_margin: 0.005
+  block_height_tolerance: 0.009
+  zone_margin: 0.005
+  plate_height_tolerance: 0.008
+  linear_velocity: 0.01
+  angular_velocity: 0.5
+  release_contact_force: 0.5
+  hold_steps: 10
+
+demo:
+  max_speed: 0.15
+  contact_speed: 0.05
+  max_angular_speed: 1.0
+  max_acceleration_m_s2: 1.0
+  max_jerk_m_s3: 10.0
+  max_angular_acceleration_rad_s2: 3.0
+  max_angular_jerk_rad_s3: 30.0
+  smooth_trajectory: true
+  carry_height: 0.15
+  block_release_clearance: 0.007
+  rim_grasp_depth: 0.007
+  empty_transition_speed: 0.25
+  empty_transition_acceleration_m_s2: 1.5
+  empty_transition_jerk_m_s3: 15.0
+  plate_carry_speed: 0.12
+  plate_carry_acceleration_m_s2: 0.45
+  plate_carry_jerk_m_s3: 3.0
+  # The plate is lifted this high (m, plate bottom above the table), carried over the zone and set down.
+  plate_lift_height: 0.06
+
+render_camera:
+  eye: [0.65, -0.1, 0.8]
+  target: [0.0, 0.5, 0.05]
+  fov_degrees: 50.0
+
+distractors:
+  cubes: {enabled: false, count: 0, half_size: 0.02, colors: [white]}
+  ood_objects: {enabled: false, count: 0, shapes: [bar], colors: [white]}
+  wrong_zones: {enabled: false, count: 0, half_size: 0.05, colors: [white]}
+
+prompt:
+  randomize: false
+  templates:
+    - "place the blue cube on the plate, then move the plate with the cube to the red zone"

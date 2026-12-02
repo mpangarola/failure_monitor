@@ -1,0 +1,69 @@
+episode:
+  # 1.6x the mean scripted demo of the bench7 v2 recording (478 steps over 400 demos).
+  max_episode_steps: 766
+
+objects:
+  cube_half_size: 0.02
+  base_cube_color: blue
+  top_cube_color: yellow
+  zone_color: red
+  zone_center_xy: [0.12, 0.5]
+  zone_half_size: 0.06
+
+randomization:
+  min_radius: 0.3
+  max_radius: 0.72
+  x_range: [-0.45, 0.45]
+  y_range: [0.175, 0.775]
+  yaw_half_range_degrees: 45.0
+  min_zone_gap: 0.03
+  min_cube_distance: 0.1
+  push_path_clearance: 0.08
+  # Zone center per episode (was fixed at zone_center_xy): x range and distance from the robot base, m.
+  zone_x_range: [-0.22, 0.22]
+  zone_radius: [0.42, 0.6]
+  # Zone yaw about z, +- degrees (0 in training; failure data only, user 2026-11-24).
+  zone_yaw_degrees: 0.0
+
+success:
+  zone_angle_tolerance_degrees: 20.0
+  # A misaligned stack is a success (user 2026-11-24): the top cube only has to rest on the base cube (xy offset within
+  # one cube width, the same bound as "on the base") and stay there; any yaw between the cubes is accepted.
+  stack_position_tolerance: 0.04
+  stack_angle_tolerance_degrees: 45.0
+  height_tolerance: 0.005
+  linear_velocity: 0.01
+  angular_velocity: 0.5
+  push_contact_force: 0.05
+  release_contact_force: 0.5
+  hold_steps: 30
+
+demo:
+  # Scripted demo planner limits: TCP speed in free space and while pushing or holding objects (m/s), rotation (rad/s).
+  max_speed: 0.15
+  contact_speed: 0.08
+  max_angular_speed: 0.5
+
+distractors:
+  cubes:
+    enabled: false
+    count: 2
+    half_size: 0.02
+    colors: [green, white, orange, purple]
+  ood_objects:
+    enabled: false
+    count: 2
+    shapes: [bar, l_shape, plate, block]
+    colors: [white, purple, orange]
+  wrong_zones:
+    enabled: false
+    count: 1
+    half_size: 0.05
+    colors: [green, cyan, purple]
+
+prompt:
+  randomize: false
+  templates:
+    - "drag the {base_cube_color} cube into the {zone_color} zone, then stack the {top_cube_color} cube on it"
+    - "push the {base_cube_color} cube onto the {zone_color} square and put the {top_cube_color} cube on top of it"
+    - "first slide the {base_cube_color} cube into the {zone_color} area, then place the {top_cube_color} cube on the {base_cube_color} cube"

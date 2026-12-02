@@ -1,0 +1,20 @@
+# Dataset export settings shared by every task.
+
+export:
+  enabled: true
+  format: hdf5
+  hz: 20
+  actions: [ee_pose, joint_position]
+  cameras: [base_camera, wrist_camera]
+
+real_export:
+  enabled: true
+  format: oopsie
+  hz: 10
+  actions: [ee_target]
+  cameras: [base_camera, wrist_camera]
+  # Exported too when recorded (generate_demos --opposite-camera), as the external_left video.
+  optional_cameras: [opposite_camera]
+  # Leave out the frames where neither the arm nor the fingers move (the planner waiting for the arm to settle);
+  # the second after each gripper command stays. generate_demos --drop-still / --no-drop-still overrides it.
+  drop_still: false

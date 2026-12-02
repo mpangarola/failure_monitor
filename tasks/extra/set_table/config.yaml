@@ -1,0 +1,98 @@
+episode:
+  max_episode_steps: 2500
+
+objects:
+  plate:
+    asset_id: 029_plate
+    scale: 1.0
+    color: null
+  bowl:
+    asset_id: 024_bowl
+    scale: 1.0
+    color: null
+    wall_thickness: 0.010
+    bottom_thickness: 0.004
+    wall_segments: 16
+    static_friction: 2.0
+    dynamic_friction: 1.5
+    density: 500
+  fork:
+    asset_id: 030_fork
+    scale: 1.0
+    color: null
+  beside_target:
+    offset_xy: [0.0, -0.220]
+    # Same napkin footprint, rotated 90 degrees so its long axis runs along x.
+    half_size_xy: [0.110, 0.040]
+    color: [0.75, 0.75, 0.75]
+
+randomization:
+  min_radius: 0.30
+  max_radius: 0.72
+  x_range: [-0.38, 0.42]
+  y_range: [0.20, 0.75]
+  min_object_distance: 0.10
+  plate:
+    position_center_xy: [0.10, 0.50]
+    position_jitter_xy: [0.08, 0.10]
+  bowl:
+    position_center_xy: [-0.18, 0.52]
+    position_jitter_xy: [0.10, 0.13]
+    rotation_jitter_degrees: 180.0
+  fork:
+    position_center_xy: [-0.08, 0.32]
+    position_jitter_xy: [0.08, 0.07]
+    rotation_jitter_degrees: 180.0
+
+success:
+  bowl_on_plate_position_tolerance: 0.025
+  bowl_on_plate_center_height: 0.0520
+  fork_in_zone_tolerance: 0.008
+  height_tolerance: 0.008
+  linear_velocity: 0.01
+  angular_velocity: 0.5
+  release_contact_force: 0.5
+  # Require the final placement to remain released and motionless before
+  # ManiSkill marks the episode successful.
+  stability_hold_steps: 30
+  distractor_upright_tolerance_degrees: 45.0
+  distractor_drop_height_tolerance: 0.01
+
+demo:
+  max_speed: 0.15
+  contact_speed: 0.06
+  max_angular_speed: 0.5
+  fork_grasp_local_x: 0.02
+  fork_grasp_tcp_z_offset: 0.005
+  bowl_rim_grasp_local_pos: [-0.076, 0.0, 0.012]
+
+distractors:
+  cubes:
+    enabled: false
+    count: 0
+    half_size: 0.02
+    colors: [red, green, yellow]
+  ood_objects:
+    enabled: false
+    count: 0
+    shapes: [bar, l_shape, block]
+    colors: [purple, orange]
+  ycb:
+    enabled: false
+    count: 2
+    objects:
+      - {asset_id: 003_cracker_box, scale: 0.45}
+      - {asset_id: 005_tomato_soup_can, scale: 0.65}
+      - {asset_id: 006_mustard_bottle, scale: 0.50}
+      - {asset_id: 025_mug, scale: 0.65}
+      - {asset_id: 061_foam_brick, scale: 0.80}
+  wrong_zones:
+    enabled: false
+    count: 0
+    half_size: 0.05
+    colors: [red, yellow]
+
+prompt:
+  randomize: false
+  templates:
+    - "place the bowl on the plate and the fork beside the bowl"

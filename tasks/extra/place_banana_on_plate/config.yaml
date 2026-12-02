@@ -1,0 +1,67 @@
+episode:
+  max_episode_steps: 1400
+
+objects:
+  plate: {asset_id: 029_plate, scale: 0.80, color: [0.65, 0.90, 0.65]}
+  banana: {asset_id: 011_banana, scale: 0.75, color: null}
+
+randomization:
+  min_radius: 0.30
+  max_radius: 0.72
+  x_range: [-0.36, 0.38]
+  y_range: [0.22, 0.73]
+  min_object_distance: 0.18
+  plate:
+    position_center_xy: [0.12, 0.53]
+    position_jitter_xy: [0.09, 0.10]
+  banana:
+    position_center_xy: [-0.15, 0.42]
+    position_jitter_xy: [0.11, 0.13]
+    rotation_jitter_degrees: 180.0
+
+success:
+  position_tolerance: 0.045
+  minimum_center_height: 0.010
+  linear_velocity: 0.01
+  angular_velocity: 0.5
+  release_contact_force: 0.5
+  hold_steps: 30
+
+demo:
+  max_speed: 0.15
+  contact_speed: 0.06
+  max_angular_speed: 0.5
+  place_clearance: 0.025
+
+distractors:
+  clearance: 0.035
+  cubes:
+    enabled: false
+    count: 0
+    half_size: 0.02
+    colors: [red]
+  ood_objects:
+    enabled: false
+    count: 0
+    shapes: [block]
+    colors: [purple]
+  ycb:
+    enabled: true
+    count: 4
+    objects:
+      - {asset_id: 012_strawberry, scale: 1.0}
+      - {asset_id: 013_apple, scale: 0.9}
+      - {asset_id: 014_lemon, scale: 1.0}
+      - {asset_id: 017_orange, scale: 0.9}
+      - {asset_id: 016_pear, scale: 0.9}
+      - {asset_id: 018_plum, scale: 1.0}
+  wrong_zones:
+    enabled: false
+    count: 0
+    half_size: 0.05
+    colors: [red]
+
+prompt:
+  randomize: false
+  templates:
+    - "place the banana on the plate"

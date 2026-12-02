@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+data/
+results/
+wandb/
+policies/pi05/openpi/
+policies/groot/Isaac-GR00T/
+policies/openvla_oft/openvla-oft/
+policies/openvla_oft/.venv/
+demos/
+outputs/

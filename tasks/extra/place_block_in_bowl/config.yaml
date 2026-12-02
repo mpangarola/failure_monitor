@@ -1,0 +1,69 @@
+episode:
+  max_episode_steps: 400
+
+objects:
+  cube_half_size: 0.02
+  cube_color: red
+  bowl:
+    radius: 0.075
+    half_height: 0.022
+    wall_thickness: 0.008
+    bottom_thickness: 0.006
+    wall_segments: 16
+    color: [0.25, 0.55, 0.90]
+    density: 2000
+
+randomization:
+  min_radius: 0.36
+  max_radius: 0.68
+  x_range: [-0.34, 0.34]
+  y_range: [0.24, 0.72]
+  table_margin: 0.1
+  min_object_distance: 0.2
+  yaw_half_range_degrees: 45.0
+
+displacement:
+  # The shift keeps the cube off the open fingers: its component along the finger axis is at most this much.
+  max_along_fingers: 0.016
+  # Without a scripted step the shift fires once the open gripper surrounds the cube (policy rollouts).
+  trigger_xy: 0.015
+  trigger_z: 0.02
+  bowl_clearance: 0.03
+
+success:
+  inside_margin: 0.012
+  linear_velocity: 0.01
+  angular_velocity: 0.5
+  release_contact_force: 0.5
+  hold_steps: 10
+
+physics:
+  settle_width_change: 5.0e-4
+
+demo:
+  max_speed: 0.2
+  contact_speed: 0.1
+  max_angular_speed: 1.0
+  max_acceleration_m_s2: 1.0
+  max_jerk_m_s3: 10.0
+  max_angular_acceleration_rad_s2: 3.0
+  max_angular_jerk_rad_s3: 30.0
+  smooth_trajectory: true
+  carry_height: 0.15
+  release_clearance: 0.012
+
+# Higher-resolution exterior view for videos (human render camera).
+render_camera:
+  eye: [0.65, -0.1, 0.8]
+  target: [-0.02, 0.48, 0.05]
+  fov_degrees: 50.0
+
+distractors:
+  cubes: {enabled: false, count: 0, half_size: 0.02, colors: [white]}
+  ood_objects: {enabled: false, count: 0, shapes: [bar], colors: [white]}
+  wrong_zones: {enabled: false, count: 0, half_size: 0.05, colors: [white]}
+
+prompt:
+  randomize: false
+  templates:
+    - "pick up the block and place it in the bowl"

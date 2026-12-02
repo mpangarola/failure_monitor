@@ -1,0 +1,122 @@
+episode:
+  max_episode_steps: 900
+objects:
+  cube_half_size: 0.02
+  cube_color: white
+  zone_color: red
+  zone_center_xy:
+  - 0.12
+  - 0.5
+  zone_half_size: 0.05
+randomization:
+  table_edge_margin: 0.15
+  min_radius: 0.37
+  x_range:
+  - -0.42
+  - 0.42
+  y_range:
+  - 0.145
+  - 0.725
+  zone_center_jitter_xy:
+  - 0.1
+  - 0.1
+  yaw_half_range_degrees: 45.0
+  min_zone_gap: 0.0
+  robot_init_qpos_noise: 0.02
+success:
+  angle_tolerance_degrees: 20.0
+  height_tolerance: 0.005
+  linear_velocity: 0.01
+  angular_velocity: 0.5
+  contact_force: 0.05
+  hold_steps: 30
+demo:
+  max_speed: 0.15
+  contact_speed: 0.08
+  max_angular_speed: 0.5
+distractors:
+  cubes:
+    enabled: false
+    count: 2
+    half_size: 0.02
+    colors:
+    - green
+    - yellow
+    - white
+    - orange
+  ood_objects:
+    enabled: false
+    count: 2
+    shapes:
+    - bar
+    - l_shape
+    - plate
+    - block
+    colors:
+    - white
+    - purple
+    - orange
+  wrong_zones:
+    enabled: false
+    count: 1
+    half_size: 0.05
+    colors:
+    - green
+    - yellow
+    - purple
+  clearance: 0.04
+prompt:
+  randomize: false
+  templates:
+  - drag the {cube_color} cube into the {zone_color} zone
+  - push the {cube_color} cube onto the {zone_color} square with the closed gripper
+  - slide the {cube_color} cube into the {zone_color} area without picking it up
+cameras:
+  resolution:
+    width: 224
+    height: 224
+  base_camera:
+    eye:
+    - 0.8830888546188106
+    - 0.4559497680819626
+    - 0.44954597701149424
+    target:
+    - 0.18135613763108183
+    - 0.4468345512674874
+    - 0.28285153579810113
+    fov_degrees: 73.96
+    near: 0.01
+    far: 10.0
+  wrist_camera:
+    position:
+    - 0.06053639846743292
+    - -0.0008
+    - 0.0
+    quaternion:
+    - 0.70710678
+    - 0.0
+    - -0.70710678
+    - 0.0
+    fov_degrees: 70.0
+    near: 0.01
+    far: 3.0
+  randomization:
+    front_translation_m:
+    - 0.04
+    - 0.04
+    - 0.025
+    front_rotation_degrees:
+    - 2.5
+    - 2.5
+    - 1.0
+    wrist_offset_m:
+    - - -0.004
+      - 0.015
+    - - -0.01
+      - 0.01
+    - - -0.025
+      - 0.02
+    wrist_rotation_degrees:
+    - 5.0
+    - 5.0
+    - 5.0
